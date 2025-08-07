@@ -1,0 +1,21 @@
+const Joi = require('joi');
+
+// Joi validation schema for creating a supermarket
+function customerValidation(customer) {
+  const schema = Joi.object({
+    name: Joi.string().min(3).max(255).required(),
+    industry: Joi.string().optional(),
+    address: Joi.string().required(),
+    latitude: Joi.number().required(),
+    longitude: Joi.number().required(),
+    phone: Joi.string().required(),
+    stockInfo: Joi.object().optional()
+});
+
+return schema.validate(customer);
+
+}
+
+module.exports = {
+  customerValidation,
+};
