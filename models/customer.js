@@ -4,11 +4,11 @@ const Joi = require('joi');
 function customerValidation(customer) {
   const schema = Joi.object({
     name: Joi.string().min(3).max(255).required(),
-    industry: Joi.string().optional(),
+    industry: Joi.string().optional().allow(null),
     address: Joi.string().required(),
     latitude: Joi.number().required(),
     longitude: Joi.number().required(),
-    phone: Joi.string().required(),
+    phone: Joi.string().optional().allow(null),
     stockInfo: Joi.object().optional()
 });
 
