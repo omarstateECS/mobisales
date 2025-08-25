@@ -1,6 +1,6 @@
 const Joi = require('joi');
 
-// Joi validation schema for creating a supermarket
+// Joi validation schema for creating a customer
 function customerValidation(customer) {
   const schema = Joi.object({
     name: Joi.string().min(3).max(255).required(),

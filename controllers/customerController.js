@@ -4,9 +4,14 @@ const { customerValidation } = require('../models/customer');
 class CustomerController {
     async getAll(req, res) {
         try {
-            const customers = await customerService.getAllCustomers();
-            res.json(customers);
+            const { page = 1, limit = 50 } = req.query;
+            const data = await customerService.getAllCustomers(
+                parseInt(page),
+                parseInt(limit)
+            );
+            res.json(data); // includes { customers, total, page, limit, totalPages }
         } catch (error) {
+            console.error('Error fetching customers:', error);
             res.status(500).json({ error: error.message });
         }
     }

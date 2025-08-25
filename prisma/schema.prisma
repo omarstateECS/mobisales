@@ -9,7 +9,7 @@ generator client {
 }
 
 datasource db {
-  provider = "mysql"
+  provider = "postgresql"
   url      = env("DATABASE_URL")
 }
 
@@ -25,6 +25,68 @@ model Customer {
   createdAt   DateTime @default(now())
 
   @@map("customers")
+  @@index([name])
+  @@index([industry])
+  @@index([createdAt])
+  @@index([latitude, longitude])
+  @@index([name, industry]) // Composite index for name + industry queries
+  @@index([createdAt, id]) // Composite index for pagination
 }
+
+model Product {
+  id          Int      @id @default(autoincrement())
+  name        String
+  description String?
+  barcode     String   @unique
+  category    String?
+  brand       String?
+  isActive    Boolean  @default(true)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  // Relationships
+  productUnits    ProductUnit[]
+
+  @@map("products")
+  @@index([name])
+  @@index([category])
+  @@index([brand])
+  @@index([isActive])
+  @@index([createdAt])
+  @@index([name, category]) // Composite index for name + category searches
+  @@index([isActive, createdAt]) // Composite index for active products by date
+}
+
+model ProductUnit {
+  id          Int      @id @default(autoincrement())
+  productId   Int
+  unitType    UnitType
+  unitName    String   // e.g., "Piece", "Box", "Carton"
+  unitSize    Int      // e.g., 1 piece, 12 pieces in box, 24 boxes in carton
+  price       Float    // Price for this unit type
+  costPrice   Float?   // Cost price for profit calculations
+  isActive    Boolean  @default(true)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  // Relationships
+  product     Product  @relation(fields: [productId], references: [id], onDelete: Cascade)
+
+  @@unique([productId, unitType])
+  @@map("product_units")
+  @@index([productId])
+  @@index([unitType])
+  @@index([isActive])
+  @@index([price])
+  @@index([productId, isActive]) // Composite index for active units by product
+  @@index([price, unitType]) // Composite index for price filtering by unit type
+}
+
+enum UnitType {
+  PIECE
+  BOX
+  CARTON
+}
+
 
 
