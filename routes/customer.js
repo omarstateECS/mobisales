@@ -2,6 +2,7 @@ const express = require('express');
 const router = express.Router();
 const customerController = require('../controllers/customerController');
 
+router.get('/stats', customerController.getStats);
 router.get('/', customerController.getAll);
 router.get('/:id', customerController.getById);
 router.post('/', customerController.create);

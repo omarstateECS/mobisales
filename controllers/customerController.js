@@ -4,12 +4,13 @@ const { customerValidation } = require('../models/customer');
 class CustomerController {
     async getAll(req, res) {
         try {
-            const { page = 1, limit = 50 } = req.query;
+            const { page = 1, limit = 50, q = '' } = req.query;
             const data = await customerService.getAllCustomers(
                 parseInt(page),
-                parseInt(limit)
+                parseInt(limit),
+                q
             );
-            res.json(data); // includes { customers, total, page, limit, totalPages }
+            res.json(data); // includes { customers, page, limit, hasMore }
         } catch (error) {
             console.error('Error fetching customers:', error);
             res.status(500).json({ error: error.message });
@@ -55,6 +56,16 @@ class CustomerController {
             await customerService.deleteCustomer(req.params.id);
             res.status(204).send();
         } catch (error) {
+            res.status(500).json({ error: error.message });
+        }
+    }
+
+    async getStats(req, res) {
+        try {
+            const stats = await customerService.getStats();
+            res.json(stats);
+        } catch (error) {
+            console.error('Error fetching customer stats:', error);
             res.status(500).json({ error: error.message });
         }
     }
