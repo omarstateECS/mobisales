@@ -1,9 +1,3 @@
-// This is your Prisma schema file,
-// learn more about it in the docs: https://pris.ly/d/prisma-schema
-
-// Looking for ways to speed up your queries, or scale easily with your serverless or edge functions?
-// Try Prisma Accelerate: https://pris.ly/cli/accelerate-init
-
 generator client {
   provider = "prisma-client-js"
 }
@@ -13,73 +7,83 @@ datasource db {
   url      = env("DATABASE_URL")
 }
 
+/// This model contains an expression index which requires additional setup for migrations. Visit https://pris.ly/d/expression-indexes for more info.
 model Customer {
-  id          Int      @id @default(autoincrement())
-  name        String
-  industry    String?
-  address     String
-  latitude    Float
-  longitude   Float
-  stockInfo   Json?
-  phone       String?
-  createdAt   DateTime @default(now())
+  id        Int      @id @default(autoincrement())
+  name      String
+  industry  String?
+  address   String
+  latitude  Float
+  longitude Float
+  stockInfo Json?
+  phone     String?
+  createdAt DateTime @default(now())
 
-  @@map("customers")
   @@index([name])
   @@index([industry])
   @@index([createdAt])
   @@index([latitude, longitude])
-  @@index([name, industry]) // Composite index for name + industry queries
-  @@index([createdAt, id]) // Composite index for pagination
+  @@index([name, industry])
+  @@index([createdAt, id])
+  @@index([name, createdAt])
+  @@index([name(ops: raw("gin_trgm_ops"))], map: "idx_customers_name_trgm", type: Gin)
+  @@map("customers")
 }
 
 model Product {
-  id          Int      @id @default(autoincrement())
-  name        String
-  description String?
-  barcode     String   @unique
-  category    String?
-  brand       String?
-  isActive    Boolean  @default(true)
-  createdAt   DateTime @default(now())
-  updatedAt   DateTime @updatedAt
+  id           Int           @id @default(autoincrement())
+  name         String
+  description  String?
+  barcode      String        @unique
+  category     String?
+  brand        String?
+  isActive     Boolean       @default(true)
+  createdAt    DateTime      @default(now())
+  updatedAt    DateTime      @updatedAt
+  productUnits ProductUnit[]
 
-  // Relationships
-  productUnits    ProductUnit[]
-
-  @@map("products")
   @@index([name])
   @@index([category])
   @@index([brand])
   @@index([isActive])
   @@index([createdAt])
-  @@index([name, category]) // Composite index for name + category searches
-  @@index([isActive, createdAt]) // Composite index for active products by date
+  @@index([name, category])
+  @@index([isActive, createdAt])
+  @@map("products")
 }
 
 model ProductUnit {
-  id          Int      @id @default(autoincrement())
-  productId   Int
-  unitType    UnitType
-  unitName    String   // e.g., "Piece", "Box", "Carton"
-  unitSize    Int      // e.g., 1 piece, 12 pieces in box, 24 boxes in carton
-  price       Float    // Price for this unit type
-  costPrice   Float?   // Cost price for profit calculations
-  isActive    Boolean  @default(true)
-  createdAt   DateTime @default(now())
-  updatedAt   DateTime @updatedAt
-
-  // Relationships
-  product     Product  @relation(fields: [productId], references: [id], onDelete: Cascade)
+  id        Int      @id @default(autoincrement())
+  productId Int
+  unitType  UnitType
+  unitSize  Int
+  price     Float
+  isActive  Boolean  @default(true)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  product   Product  @relation(fields: [productId], references: [id], onDelete: Cascade)
 
   @@unique([productId, unitType])
-  @@map("product_units")
   @@index([productId])
   @@index([unitType])
   @@index([isActive])
   @@index([price])
-  @@index([productId, isActive]) // Composite index for active units by product
-  @@index([price, unitType]) // Composite index for price filtering by unit type
+  @@index([productId, isActive])
+  @@index([price, unitType])
+  @@map("product_units")
+}
+
+model Salesman {
+  name       String
+  phone      String         @unique
+  address    String
+  status     SalesmanStatus @default(INACTIVE)
+  password   String
+  deviceId   String
+  loginState LoginState     @default(INITIAL)
+  createdAt  DateTime       @default(now())
+  updatedAt  DateTime       @updatedAt
+  id         Int            @id @default(autoincrement())
 }
 
 enum UnitType {
@@ -88,5 +92,13 @@ enum UnitType {
   CARTON
 }
 
+enum SalesmanStatus {
+  ACTIVE
+  INACTIVE
+  BLOCKED
+}
 
-
+enum LoginState {
+  INITIAL
+  ACTIVE
+}

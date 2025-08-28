@@ -37,10 +37,11 @@ class CustomerService {
         const skip = (page - 1) * limit;
         
         const where = query
-            ? {
-                name: { contains: query, mode: 'insensitive' }
-              }
-            : undefined;
+        ? {
+            name: { contains: query, mode: 'insensitive' }
+          }
+        : undefined;
+      
     
         console.log('🔍 Prisma where condition:', JSON.stringify(where, null, 2));
         console.log('🔍 Skip:', skip, 'Take:', limit);
