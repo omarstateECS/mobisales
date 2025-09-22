@@ -12,5 +12,7 @@ router.post('/', salesmanController.create);
 router.put('/:id', salesmanController.update);
 // DELETE a salesman
 router.delete('/:id', salesmanController.delete);
+// ASSIGN authorities to a salesman
+router.post('/:id/authorities', salesmanController.assignAuthorities);
 
 module.exports = router;

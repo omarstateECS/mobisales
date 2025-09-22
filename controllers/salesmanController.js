@@ -52,6 +52,34 @@ class SalesmanController {
             res.status(500).json({ error: error.message });
         }
     }
+
+    async assignAuthorities(req, res) {
+        try {
+            const { authorityIds } = req.body;
+            const salesmanId = req.params.id;
+
+            if (!authorityIds || !Array.isArray(authorityIds)) {
+                return res.status(400).json({ 
+                    success: false,
+                    message: 'authorityIds must be an array' 
+                });
+            }
+
+            const updatedSalesman = await salesmanService.assignAuthorities(salesmanId, authorityIds);
+            
+            res.status(200).json({
+                success: true,
+                data: updatedSalesman,
+                message: 'Authorities assigned successfully'
+            });
+        } catch (error) {
+            console.error('Error assigning authorities:', error);
+            res.status(500).json({ 
+                success: false,
+                message: error.message || 'Internal server error' 
+            });
+        }
+    }
 }
 
 module.exports = new SalesmanController();

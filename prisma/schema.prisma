@@ -26,7 +26,6 @@ model Customer {
   @@index([name, industry])
   @@index([createdAt, id])
   @@index([name, createdAt])
-  @@index([name(ops: raw("gin_trgm_ops"))], map: "idx_customers_name_trgm", type: Gin)
   @@map("customers")
 }
 
@@ -84,6 +83,7 @@ model Salesman {
   createdAt  DateTime       @default(now())
   updatedAt  DateTime       @updatedAt
   id         Int            @id @default(autoincrement())
+  authorities SalesmanAuthority[]
 }
 
 enum UnitType {
@@ -101,4 +101,38 @@ enum SalesmanStatus {
 enum LoginState {
   INITIAL
   ACTIVE
+}
+
+enum AuthorityType {
+  WEB
+  MOBILE
+}
+
+model Authority {
+  id        Int            @id @default(autoincrement())
+  name      String         @unique
+  type      AuthorityType
+  createdAt DateTime       @default(now())
+  updatedAt DateTime       @updatedAt
+  salesmen  SalesmanAuthority[]
+
+  @@index([name])
+  @@index([type])
+  @@index([createdAt])
+  @@map("authorities")
+}
+
+model SalesmanAuthority {
+  id           Int       @id @default(autoincrement())
+  salesmanId   Int
+  authorityId  Int
+  createdAt    DateTime  @default(now())
+  salesman     Salesman  @relation(fields: [salesmanId], references: [id], onDelete: Cascade)
+  authority    Authority @relation(fields: [authorityId], references: [id], onDelete: Cascade)
+
+  @@unique([salesmanId, authorityId])
+  @@index([salesmanId])
+  @@index([authorityId])
+  @@index([createdAt])
+  @@map("salesman_authorities")
 }

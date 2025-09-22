@@ -1,6 +1,3 @@
--- CreateSchema
-CREATE SCHEMA IF NOT EXISTS "public";
-
 -- CreateEnum
 CREATE TYPE "public"."UnitType" AS ENUM ('PIECE', 'BOX', 'CARTON');
 
@@ -9,6 +6,9 @@ CREATE TYPE "public"."SalesmanStatus" AS ENUM ('ACTIVE', 'INACTIVE', 'BLOCKED');
 
 -- CreateEnum
 CREATE TYPE "public"."LoginState" AS ENUM ('INITIAL', 'ACTIVE');
+
+-- CreateEnum
+CREATE TYPE "public"."AuthorityType" AS ENUM ('WEB', 'MOBILE');
 
 -- CreateTable
 CREATE TABLE "public"."customers" (
@@ -45,10 +45,8 @@ CREATE TABLE "public"."product_units" (
     "id" SERIAL NOT NULL,
     "productId" INTEGER NOT NULL,
     "unitType" "public"."UnitType" NOT NULL,
-    "unitName" TEXT NOT NULL,
     "unitSize" INTEGER NOT NULL,
     "price" DOUBLE PRECISION NOT NULL,
-    "costPrice" DOUBLE PRECISION,
     "isActive" BOOLEAN NOT NULL DEFAULT true,
     "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
     "updatedAt" TIMESTAMP(3) NOT NULL,
@@ -60,16 +58,37 @@ CREATE TABLE "public"."product_units" (
 CREATE TABLE "public"."Salesman" (
     "name" TEXT NOT NULL,
     "phone" TEXT NOT NULL,
-    "address" TEXT,
+    "address" TEXT NOT NULL,
     "status" "public"."SalesmanStatus" NOT NULL DEFAULT 'INACTIVE',
     "password" TEXT NOT NULL,
-    "deviceId" TEXT,
+    "deviceId" TEXT NOT NULL,
     "loginState" "public"."LoginState" NOT NULL DEFAULT 'INITIAL',
     "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
     "updatedAt" TIMESTAMP(3) NOT NULL,
     "id" SERIAL NOT NULL,
 
     CONSTRAINT "Salesman_pkey" PRIMARY KEY ("id")
+);
+
+-- CreateTable
+CREATE TABLE "public"."authorities" (
+    "id" SERIAL NOT NULL,
+    "name" TEXT NOT NULL,
+    "type" "public"."AuthorityType" NOT NULL,
+    "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    "updatedAt" TIMESTAMP(3) NOT NULL,
+
+    CONSTRAINT "authorities_pkey" PRIMARY KEY ("id")
+);
+
+-- CreateTable
+CREATE TABLE "public"."salesman_authorities" (
+    "id" SERIAL NOT NULL,
+    "salesmanId" INTEGER NOT NULL,
+    "authorityId" INTEGER NOT NULL,
+    "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+
+    CONSTRAINT "salesman_authorities_pkey" PRIMARY KEY ("id")
 );
 
 -- CreateIndex
@@ -92,9 +111,6 @@ CREATE INDEX "customers_createdAt_id_idx" ON "public"."customers"("createdAt", "
 
 -- CreateIndex
 CREATE INDEX "customers_name_createdAt_idx" ON "public"."customers"("name", "createdAt");
-
--- CreateIndex
-CREATE INDEX "idx_customers_name_trgm" ON "public"."customers" USING GIN ("name" gin_trgm_ops);
 
 -- CreateIndex
 CREATE UNIQUE INDEX "products_barcode_key" ON "public"."products"("barcode");
@@ -144,6 +160,35 @@ CREATE UNIQUE INDEX "product_units_productId_unitType_key" ON "public"."product_
 -- CreateIndex
 CREATE UNIQUE INDEX "Salesman_phone_key" ON "public"."Salesman"("phone");
 
+-- CreateIndex
+CREATE UNIQUE INDEX "authorities_name_key" ON "public"."authorities"("name");
+
+-- CreateIndex
+CREATE INDEX "authorities_name_idx" ON "public"."authorities"("name");
+
+-- CreateIndex
+CREATE INDEX "authorities_type_idx" ON "public"."authorities"("type");
+
+-- CreateIndex
+CREATE INDEX "authorities_createdAt_idx" ON "public"."authorities"("createdAt");
+
+-- CreateIndex
+CREATE INDEX "salesman_authorities_salesmanId_idx" ON "public"."salesman_authorities"("salesmanId");
+
+-- CreateIndex
+CREATE INDEX "salesman_authorities_authorityId_idx" ON "public"."salesman_authorities"("authorityId");
+
+-- CreateIndex
+CREATE INDEX "salesman_authorities_createdAt_idx" ON "public"."salesman_authorities"("createdAt");
+
+-- CreateIndex
+CREATE UNIQUE INDEX "salesman_authorities_salesmanId_authorityId_key" ON "public"."salesman_authorities"("salesmanId", "authorityId");
+
 -- AddForeignKey
 ALTER TABLE "public"."product_units" ADD CONSTRAINT "product_units_productId_fkey" FOREIGN KEY ("productId") REFERENCES "public"."products"("id") ON DELETE CASCADE ON UPDATE CASCADE;
 
+-- AddForeignKey
+ALTER TABLE "public"."salesman_authorities" ADD CONSTRAINT "salesman_authorities_salesmanId_fkey" FOREIGN KEY ("salesmanId") REFERENCES "public"."Salesman"("id") ON DELETE CASCADE ON UPDATE CASCADE;
+
+-- AddForeignKey
+ALTER TABLE "public"."salesman_authorities" ADD CONSTRAINT "salesman_authorities_authorityId_fkey" FOREIGN KEY ("authorityId") REFERENCES "public"."authorities"("id") ON DELETE CASCADE ON UPDATE CASCADE;

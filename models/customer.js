@@ -9,7 +9,6 @@ function customerValidation(customer) {
     latitude: Joi.number().required(),
     longitude: Joi.number().required(),
     phone: Joi.string().optional().allow(null),
-    stockInfo: Joi.object().optional()
 });
 
 return schema.validate(customer);
